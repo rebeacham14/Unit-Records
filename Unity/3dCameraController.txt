@@ -1,0 +1,60 @@
+
+using UnityEngine;
+
+public class CameraController : MonoBehaviour
+{
+    // Variables for required objects
+    public Transform player;       // Player object to follow
+    public Camera mainCamera;      // Reference to the main camera
+
+    // Input sensitivity variables
+    public float sensitivityX = 2.0f;
+    public float sensitivityY = 2.0f;
+    public float distance = 5.0f;   // Distance from player
+
+    // Internal tracking variables
+    private float mouseX;          // Horizontal input
+    private float mouseY;          // Vertical input
+    private float rotationX = 0f;
+    private float rotationY = 0f;
+
+    void Start()
+    {
+        if (mainCamera == null) mainCamera = Camera.main;
+        
+        // Initial setup for rotation based on current camera orientation
+        Vector3 rot = transform.localRotation.eulerAngles;
+        rotationY = rot.y;
+        rotationX = rot.x;
+    }
+
+    void LateUpdate()
+    {
+        if (player == null) return;
+
+        // 1. Capture Mouse Input (Mouse X and Mouse Y)
+        mouseX = Input.GetAxis("Mouse X");
+        mouseY = Input.GetAxis("Mouse Y");
+
+        // 2. Logic for Mouse Right Click (Hold to Rotate)
+        if (Input.GetMouseButton(1))
+        {
+            rotationY += mouseX * sensitivityX;
+            rotationX -= mouseY * sensitivityY;
+            rotationX = Mathf.Clamp(rotationX, -20f, 60f); // Prevents flipping
+        }
+
+        // 3. Logic for Mouse Left Click (Example Action: Center Camera)
+        if (Input.GetMouseButtonDown(0))
+        {
+            Debug.Log("Left Click detected: Interaction or centering logic goes here.");
+        }
+
+        // Apply Position and Rotation
+        Quaternion rotation = Quaternion.Euler(rotationX, rotationY, 0);
+        Vector3 position = rotation * new Vector3(0, 0, -distance) + player.position;
+
+        transform.rotation = rotation;
+        transform.position = position;
+    }
+}
